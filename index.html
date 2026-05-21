@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia Sprawdzian — Przyczyny, Przebieg, Skutki</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            --card-bg: #ffffff;
+            --border-color: #cbd5e1;
+            --accent-color: #3b82f6;
+            --accent-hover: #1d4ed8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.15);
+            --wrong: #ef4444;
+            --wrong-bg: rgba(239, 68, 68, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: '-apple-system', BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 10px 30px -5px rgba(51, 65, 85, 0.1);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+            animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .menu-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 16px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f8fafc;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+            box-shadow: none;
+            transform: translateY(-2px);
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-right: 16px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 24px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: var(--text-main);
+            padding: 16px 20px;
+            border-radius: 14px;
+            text-align: left;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            transform: translateX(4px);
+        }
+
+        .option-btn.correct {
+            background: var(--success-bg) !important;
+            border-color: var(--success) !important;
+            color: #065f46;
+            font-weight: 600;
+            animation: popIn 0.3s ease-in-out;
+        }
+
+        .option-btn.wrong {
+            background: var(--wrong-bg) !important;
+            border-color: var(--wrong) !important;
+            color: #991b1b;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .action-container {
+            margin-top: 24px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .knowledge-source {
+            margin-top: 20px;
+            padding: 16px;
+            background: #f0fdf4;
+            border-left: 4px solid var(--success);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #166534;
+            border-radius: 4px 16px 16px 4px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+            animation: slideDownIn 0.35s ease-out;
+        }
+
+        .score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 8px solid var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 24px auto;
+            color: #0f172a;
+            background: #f8fafc;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .summary-text {
+            text-align: center;
+            font-size: 1.1rem;
+            margin-bottom: 24px;
+            line-height: 1.6;
+            color: #334155;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDownIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+        @media(max-width: 480px) {
+            body { padding: 12px; }
+            .card { padding: 20px; border-radius: 20px; }
+            header h1 { font-size: 1.45rem; }
+            .question-text { font-size: 1.05rem; }
+            .option-btn { font-size: 0.9rem; padding: 14px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Historia — Generator Odpowiedzi</h1>
+            <p>Przyczyny • Przebieg • Skutki (Baza Rozszerzona)</p>
+        </header>
+
+        <div id="screen-start" class="card">
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6;">
+                Baza pytań została powiększona o wszystkie podpunkty z podręcznika, aby zagwarantować pełne opanowanie materiału na sprawdzian.
+            </p>
+            <div class="menu-grid">
+                <button class="btn" onclick="startQuiz('random_all')">Wszystkie pytania (Trening)</button>
+                <button class="btn btn-secondary" onclick="startQuiz('exam')">Szybki test (10 losowych pytań)</button>
+            </div>
+        </div>
+
+        <div id="screen-quiz" class="card hidden">
+            <div class="progress-container">
+                <div style="display: flex; align-items: center; width: 85%;">
+                    <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+                </div>
+                <span id="progress-text">1/10</span>
+            </div>
+
+            <div id="question-text" class="question-text">Treść pytania...</div>
+            
+            <div id="options-list" class="options-list"></div>
+
+            <div id="source-container" class="knowledge-source hidden">
+                <strong>Jak to opisać na sprawdzianie:</strong><br><span id="source-text"></span>
+            </div>
+
+            <div class="action-container">
+                <button id="btn-next" class="btn hidden" onclick="nextQuestion()">Dalej</button>
+            </div>
+        </div>
+
+        <div id="screen-result" class="card hidden">
+            <h2 style="text-align: center; margin-bottom: 10px;">Podsumowanie nauki</h2>
+            <div id="score-circle" class="score-circle">0%</div>
+            <div id="summary-text" class="summary-text">Twój wynik...</div>
+            <div class="menu-grid">
+                <button class="btn" onclick="resetQuiz()">Ucz się od nowa</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const database = [
+            {
+                q: "Opisz PRZYCZYNY wybuchu tzw. wojny zimowej (listopad 1939). Dlaczego doszło do walk?",
+                a: [
+                    "Stalin zażądał od Finlandii oddania strategicznych obszarów (Przesmyku Karelskiego i półwyspu Hanko), a Finowie te żądania odrzucili.",
+                    "Finlandia niespodziewanie zaatakowała bazy Armii Czerwonej rozlokowane w krajach bałtyckich.",
+                    "Niemcy wymusili na Finlandii podpisanie sojuszu wojskowego wymierzonego przeciwko ZSRS.",
+                    "Liga Narodów nakazała Finlandii zrzeczenie się fortyfikacji granicznych na rzecz Rosji."
+                ],
+                correct: 0,
+                source: "Stalin zażądał od Finlandii oddania strategicznie ważnych obszarów - Przesmyku Karelskiego oraz półwyspu Hanko. Finowie odrzucili te żądania, co doprowadziło do wybuchu tzw. wojny zimowej 30 listopada 1939 roku."
+            },
+            {
+                q: "Opisz SKUTKI wojny zimowej dla Finlandii. Co utraciła w wyniku traktatu w Moskwie?",
+                a: [
+                    "Utraciła ponad 10% terytorium wraz z Wyborgiem, fortyfikacje zwane Linią Mannerheima, a 12% ludności musiało opuścić domy.",
+                    "Została całkowicie wcielona do ZSRS jako kolejna republika związkowa.",
+                    "Straciła wyłącznie niepodległość polityczną, zachowując nienaruszone granice terytorialne.",
+                    "Została zmuszona do przyjęcia marionetkowego rządu faszystowskiego Vidkuna Quislinga."
+                ],
+                correct: 0,
+                source: "Na mocy traktatu w Moskwie (13 marca 1940) Finlandia utraciła fortyfikacje graniczne zwane Linią Mannerheima, oddała ponad 10% swojego terytorium wraz z Wyborgiem, a około 12% ludności kraju musiało opuścić swoje domy."
+            },
+            {
+                q: "Co było główną wewnętrzną PRZYCZYNĄ kompromitujących, początkowych słabości Armii Czerwonej w wojnie zimowej?",
+                a: [
+                    "Całkowity brak zaopatrzenia w amunicję i paliwo z powodu blokady Ligi Narodów.",
+                    "Wielka czystka przeprowadzona przez Stalina w strukturach dowódczych armii pod koniec lat 30.",
+                    "Brak przewagi liczebnej i sprzętowej nad armią fińską.",
+                    "Masowa dezercja radzieckich żołnierzy na stronę szwedzką."
+                ],
+                correct: 1,
+                source: "Wojna zimowa obnażyła przy tym poważną słabość militarną ZSRS, będącą następstwem wielkiej czystki przeprowadzonej przez Stalina w armii pod koniec lat 30."
+            },
+            {
+                q: "Opisz SCHEMAT (metodę) działań Stalina przy aneksji Litwy, Łotwy i Estonii w 1940 roku.",
+                a: [
+                    "Wykorzystano bazy wojskowe i lokalne partie komunistyczne do przejęcia władzy, aresztowano elity i zorganizowano sfałszowane referenda.",
+                    "Przeprowadzono błyskawiczny atak pancerny (Blitzkrieg) i zrównano z ziemią stolice tych państw.",
+                    "Wykupiono udziały gospodarcze tych państw, doprowadzając do ich bankructwa i dobrowolnego zjednoczenia.",
+                    "Przejęto je na mocy oficjalnego i jawnego traktatu pokojowego podpisane w Compiègne."
+                ],
+                correct: 0,
+                source: "Korzystając z obecności wojsk w bazach oraz przy wsparciu lokalnych partii komunistycznych, przejęto ośrodki władzy, aresztowano i deportowano do łagrów przedstawicieli elit, a następnie zorganizowano sfałszowane referenda."
+            },
+            {
+                q: "Jakie było strategiczne znaczenie Skandynawii dla Niemiec? (PRZYCZYNY ataku na Danię i Norwegię)",
+                a: [
+                    "Chęć przejęcia rolnictwa Danii oraz portów pasażerskich w Szwecji.",
+                    "Szwecja dostarczała kluczową rudę żelaza, a wybrzeże Norwegii pozwalało kontrolować Morze Północne i blokować Wielką Brytanię.",
+                    "Chodziło o zabezpieczenie Linii Maginota od strony północnego Atlantyku.",
+                    "Niemcy musieli ratować Króla Norwegii przed inwazją ze strony Wielkiej Brytanii."
+                ],
+                correct: 1,
+                source: "Szwecja dostarczała rudę żelaza niezbędną do produkcji zbrojeniowej, a norweskie wybrzeże umożliwiało kontrolę Morza Północnego i blokadę Wielkiej Brytanii. Stąd uderzenie z 9 kwietnia 1940 r."
+            },
+            {
+                q: "Opisz SKUTKI niemieckiej kampanii w Norwegii. Kto przejął tam władzę po ewakuacji aliantów?",
+                a: [
+                    "Król wraz z rządem uciekł do Wielkiej Brytanii, a władzę przejął marionetkowy rząd norweskich faszystów pod wodzą Vidkuna Quislinga.",
+                    "Norwegia obroniła swoją niezależność dzięki Samodzielnej Brygadzie Strzelców Podhalańskich.",
+                    "Kraj został przekształcony w demokratyczny protektorat pod zarządem szwedzkim.",
+                    "Władzę przejął autorytarny komitet na czele z generałem Charles'em de Gaulle'em."
+                ],
+                correct: 0,
+                source: "Niemcy ostatecznie zajęli Norwegię, a król wraz z rządem schronił się w Wielkiej Brytanii. Władzę w kraju przejął marionetkowy rząd norweskich faszystów pod przewodnictwem Vidkuna Quislinga."
+            },
+            {
+                q: "Jakie były militarne SKUTKI niemieckiego manewru przez góry Ardeny w trakcie kampanii francuskiej (1940)?",
+                a: [
+                    "Ominięto francuską Linię Maginota, odcięto wojska alianckie i zmuszono Brytyjczyków do panicznej ewakuacji spod Dunkierki.",
+                    "Niemieckie kolumny pancerne ugrzęzły w trudnym terenie, co pozwoliło Francuzom na kontratak.",
+                    "Doszło do natychmiastowego podpisania pokoju w Teheranie przez premiera Winstona Churchilla.",
+                    "Zmuszono wojska Polskie do wycofania się na teren neutralnej Szwajcarii."
+                ],
+                correct: 0,
+                source: "Formacje pancerne sforsowały góry Ardeny, omijając francuską Linię Maginota i wychodząc na tyły wojsk alianckich. Wojska alianckie zostały odcięte i zmuszone do ewakuacji spod Dunkierki."
+            },
+            {
+                q: "Opisz podział polityczny Francji jako SKUTEK podpisania zawieszenia broni w Compiègne (22 czerwca 1940).",
+                a: [
+                    "Północ z Paryżem pod okupacją niemiecką, południe jako formalnie niezależne, kolaboracyjne Państwo Vichy pod rządami Pétaina.",
+                    "Całkowite włączenie terytorium Francji do III Rzeszy i likwidacja jakichkolwiek struktur francuskich.",
+                    "Podział na strefę amerykańską, brytyjską, radziecką i francuską.",
+                    "Oddanie rządu w ręce generała Charles'a de Gaulle'ego w Paryżu."
+                ],
+                correct: 0,
+                source: "Północ kraju wraz z Paryżem i wybrzeżem atlantyckim znalazła się pod okupacją niemiecką, natomiast południe zachowało formalną niezależność jako kolaboracyjne Państwo Vichy z autorytarnymi rządami Pétaina."
+            },
+            {
+                q: "Co było główną PRZYCZYNĄ porażki Luftwaffe w bitwie o Anglię w 1940 roku?",
+                a: [
+                    "Wykorzystanie przez RAF radarów, wsparcie zagranicznych pilotów (w tym Polaków) oraz złamanie kodu Enigmy.",
+                    "Brak rozkazów ze strony Hitlera i nagłe wycofanie floty powietrznej na front afrykański.",
+                    "Zastosowanie przez Amerykanów taktyki 'żabich skoków' nad kanałem La Manche.",
+                    "Bunt niemieckich pilotów powiązany z zamachem na Hitlera."
+                ],
+                correct: 0,
+                source: "Do sukcesu RAF-u przyczyniły się wykorzystanie radarów, zaangażowanie pilotów z innych krajów (Dywizjony 302 i 303) oraz rozszyfrowanie niemieckich depesz dzięki złamaniu kodu Enigmy."
+            },
+            {
+                q: "Podaj ideologiczne i terytorialne PRZYCZYNY niemieckiego ataku na ZSRR (Operacja Barbarossa).",
+                a: [
+                    "Chęć zdobycia dla Niemców 'przestrzeni życiowej' (Lebensraum) na wschodzie, co Hitler opisał w 'Mein Kampf'.",
+                    "Złamanie przez Stalina ustaleń konferencji w Jałcie w sprawie granic Polski.",
+                    "Odwet za zrzucenie przez ZSRR bomby atomowej na terytorium Rzeszy.",
+                    "Chęć obrony niepodległości Litwy, Łotwy i Estonii przez Hitlera."
+                ],
+                correct: 0,
+                source: "Podbój ZSRR był jednym z głównych celów Hitlera, opisanym jeszcze w Mein Kampf – rozległe tereny na wschodzie miały stać się niemiecką „przestrzenią życiową” (Lebensraum)."
+            },
+            {
+                q: "Opisz PRZEBIEG i kluczowy czynnik sukcesu radzieckiej kontrofensywy pod Moskwą (grudzień 1941).",
+                a: [
+                    "Niemcy zostali zaskoczeni zimą, a gen. Żukow użył świeżych dywizji syberyjskich, mając pewność od szpiega Sorgego, że Japonia nie zaatakuje od wschodu.",
+                    "Armia Czerwona użyła amerykańskich czołgów dostarczonych bezpośrednio przez Morze Czarne.",
+                    "Niemiecki dowódca gen. von Paulus poddał się bez walki z powodów prestiżowych.",
+                    "Sowieci użyli taktyki 'żabich skoków', odcinając linie zaopatrzeniowe Wehrmachtu."
+                ],
+                correct: 0,
+                source: "Stalin, pewny dzięki informacjom szpiega Richarda Sorgego, że Japonia nie zaatakuje od wschodu, przerzucił pod Moskwę dywizje syberyjskie. Gen. Żukow odrzucił Niemców od stolicy, co zakończyło mit Blitzkriegu."
+            },
+            {
+                q: "Jakie były polityczne i militarne SKUTKI bitwy pod Stalingradem (1942-1943)?",
+                a: [
+                    "Kapitulacja całej armii von Paulusa, olbrzymie straty Osi (850 tys. żołnierzy), trzydniowa żałoba w Niemczech i załamanie morale Rzeszy.",
+                    "Natychmiastowe otwarcie drugiego frontu w Normandii przez aliantów zachodnich.",
+                    "Podpisanie przez Hitlera paktu Ribbentrop-Mołotow.",
+                    "Całkowite wyzwolenie Berlina przez marszałka Żukowa."
+                ],
+                correct: 0,
+                source: "Armia von Paulusa skapitulowała 2 lutego 1943 roku. Państwa Osi straciły ok. 850 tysięcy żołnierzy, w III Rzeszy ogłoszono trzydniową żałobę narodową. Był to punkt zwrotny wojny."
+            },
+            {
+                q: "Opisz PRZEBIEG bitwy na Łuku Kurskim (1943). Co zdecydowało o przejęciu inicjatywy przez ZSRR?",
+                a: [
+                    "Niemiecki plan ataku pancernego (Cytadela) został wykryty przez wywiad. Doszło do największej bitwy pancernej w dziejach (pod Prochorowką), gdzie zwrotne T-34 pokonały ciężkie maszyny niemieckie.",
+                    "Sowieci zostali całkowicie zaskoczeni i zmuszeni do odwrotu za linię Wisły.",
+                    "Wskutek nalotów dywizjonów 302 i 303 zniszczono niemieckie zapasy paliwa na Kaukazie.",
+                    "Hitler wycofał czołgi, aby pilnie wesprzeć włoskiego dyktatora Mussoliniego na Sycylii."
+                ],
+                correct: 0,
+                source: "Rosjanie poznali plany Niemców dzięki wywiadowi. 12 lipca pod Prochorowką rozegrała się największa bitwa pancerna w dziejach. Od tej pory inicjatywa na froncie wschodnim przeszła w ręce Sowietów."
+            },
+            {
+                q: "Opisz PRZYCZYNY i początkowy PRZEBIEG walk w Afryce Północnej (1940). Kto zaczął i z jakim skutkiem?",
+                a: [
+                    "Mussolini zaatakował Somali Brytyjskie i Egipt z Libii, ale Brytyjczycy kontratakowali, rozbili Włochów i zajęli Tobruk oraz wyzwolili Etiopię.",
+                    "Generał Erwin Rommel zaatakował Egipt bez wiedzy Hitlera, wygrywając natychmiast bitwę pod El-Alamejn.",
+                    "Stany Zjednoczone dokonały desantu w Maroku w ramach operacji Husky, aby przejąć tamtejsze złoża ropy.",
+                    "Polskie jednostki zaatakowały Libię, aby otworzyć drogę dla 2 Korpusu Polskiego gen. Andersa."
+                ],
+                correct: 0,
+                source: "W 1940 r. Włosi zaatakowali z Libii na Egipt. Brytyjczycy sprowadzili posiłki, przeszli do kontrofensywy, rozbili Włochów i zajęli północną Libię z Tobrukiem. Wyzwolili też Etiopię (pierwszy kraj odbity z rąk Osi)."
+            },
+            {
+                q: "Opisz SKUTKI bitwy pod El-Alamejn (1942) oraz operacji 'Torch'. Jak zakończyły się walki w Afryce?",
+                a: [
+                    "Montgomery rozbił siły Osi pod El-Alamejn, a Eisenhower wylądował w Maroku i Algierii. Wojska Osi skapitulowały w Tunezji (maj 1943).",
+                    "Niemcy zdobyli Aleksandrię i odcięli Wielką Brytanię od Kanału Sueskiego.",
+                    "Mussolini został odwołany ze stanowiska, a Włochy podpisały pokój na pokładzie okrętu USS Missouri.",
+                    "Korpus Afrykański Rommla wycofał się przez góry Ardeny z powrotem do Berlina."
+                ],
+                correct: 0,
+                source: "Gen. Montgomery rozbił siły Osi pod El-Alamejn (październik 1942). Równocześnie alianci przeprowadzili operację „Torch” (desant w Maroku i Algierii). Wojska Osi skapitulowały w Tunezji w maju 1943 roku."
+            },
+            {
+                q: "Jakie były bezpośrednie polityczne SKUTKI alianckiego desantu na Sycylii (Operacja Husky) w lipcu 1943 roku?",
+                a: [
+                    "Militarne niepowodzenia doprowadziły do upadku Mussoliniego – 25 lipca Wielka Rada Faszystowska odwołała go ze stanowiska.",
+                    "Niemcy natychmiast poddali całe Włochy i wycofali się za Linię Gustawa.",
+                    "Gen. Władysław Anders został mianowany premierem nowego rządu włoskiego.",
+                    "Doszło do podziału Włoch na cztery strefy okupacyjne podczas konferencji w Poczdamie."
+                ],
+                correct: 0,
+                source: "Militarne niepowodzenia na Sycylii przyspieszyły upadek Mussoliniego - 25 lipca 1943 roku Wielka Rada Faszystowska odwołała go ze stanowiska, a nowy rząd Badoglio podpisał zawieszenie broni."
+            },
+            {
+                q: "Co było kluczowym punktem (militarnym zwrotem) podczas walk na Linii Gustawa we Włoszech i kto go dokonał?",
+                a: [
+                    "Przełamanie linii nastąpiło po zdobyciu Monte Cassino w maju 1944 roku przez 2 Korpus Polski pod dowództwem gen. Andersa.",
+                    "Zajęcie Paryża przez Komitet Wolna Francja kierowany przez Charles'a de Gaulle'ego.",
+                    "Sfałszowane referendum zorganizowane przez lokalną partię komunistyczną w Rzymie.",
+                    "Niespodziewany desant spadochroniarzy Vidkuna Quislinga na tyłach wojsk niemieckich."
+                ],
+                correct: 0,
+                source: "Niemcy umocnili się na Linii Gustawa. Kluczem do jej przełamania okazało się Monte Cassino, zdobyte w maju 1944 roku przez 2 Korpus Polski pod dowództwem gen. Andersa."
+            },
+            {
+                q: "Jakie były gospodarcze PRZYCZYNY japońskiego ataku na Pearl Harbor (7 grudnia 1941)?",
+                a: [
+                    "USA nałożyły na Japonię dotkliwe sankcje gospodarcze w odwecie za zajęcie przez nią Indochin Francuskich.",
+                    "Japonia chciała przejąć amerykańskie zapasy bomb atomowych zlokalizowane na Hawajach.",
+                    "Amerykańskie lotniskowce całkowicie zablokowały handel Japonii z III Rzeszą na Morzu Koralowym.",
+                    "Chęć wymuszenia na prezydencie Trumanie podpisania aktu Lend-Lease."
+                ],
+                correct: 0,
+                source: "Gdy w lipcu 1941 roku Japonia zajęła Indochiny Francuskich, USA nałożyły na nią dotkliwe sankcje gospodarcze. To przesądziło o decyzji Japonii o wybuchu wojny."
+            },
+            {
+                q: "Dlaczego mimo ogromnych zniszczeń, atak na Pearl Harbor NIE przyniósł Japonii pełnego sukcesu strategicznego?",
+                a: [
+                    "Ponieważ w amerykańskiej bazie nie było wówczas żadnego kluczowego lotniskowca, a atak wywołał wściekłość i wejście USA do wojny.",
+                    "Ponieważ japońskie samoloty omyłkowo zbombardowały własne okręty podwodne.",
+                    "Stany Zjednoczone tego samego dnia odpowiedziały zrzuceniem bomby na Hiroszimę.",
+                    "Flota brytyjska zniszczyła siły japońskie zanim te dotarły z powrotem na macierzyste wyspy."
+                ],
+                correct: 0,
+                source: "Japończycy nie osiągnęli głównego celu - w bazie nie było żadnego lotniskowca. Atak wywołał ogromne oburzenie w USA, które natychmiast wypowiedziały wojnę Japonii."
+            },
+            {
+                q: "Opisz SKUTKI i postanowienia TERYTORIALNE konferencji w Jałcie (luty 1945) w sprawie Polski.",
+                a: [
+                    "Wschodnia granica Polski na linii Curzona; jako rekompensata: Pomorze Zachodnie, Śląsk, część Prus Wschodnich i Gdańsk.",
+                    "Całkowity powrót do przedwojennych границ z 1939 roku i pełna suwerenność rządu londyńskiego.",
+                    "Włączenie Polski do radzieckiej strefy okupacyjnej z zakazem posiadania własnej armii.",
+                    "Przekazanie Polsce całych Prus Wschodnich wraz z Królewcem i Kłajpedą."
+                ],
+                correct: 0,
+                source: "W Jałcie postanowiono: wschodnia granica Polski wzdłuż linii Curzona, jako rekompensata na zachodzie i północy - Pomorze Zachodnie, Śląsk, część Prus Wschodnich i Gdańsk."
+            },
+            {
+                q: "Jakie były główne SKUTKI konferencji w Poczdamie (1945) wobec pokonanych Niemiec?",
+                a: [
+                    "Uznano Niemcy za winne wojny, wprowadzono zasadę 4D (demilitaryzacja, denazyfikacja, demokratyzacja, decentralizacja) oraz podzielono kraj na 4 strefy.",
+                    "Niemcy zmuszono do natychmiastowego zjednoczenia z Austrią pod demokratycznym rządem.",
+                    "Oddano całe terytorium Niemiec pod wyłączny i wieczysty zarząd Związku Sowieckiego.",
+                    "Nałożono obowiązek całkowitej likwidacji przemysłu ciężkiego i przesiedlenia ludności do Francji."
+                ],
+                correct: 0,
+                source: "W Poczdamie uznano Niemcy głównym winowajcą wojny i wprowadzono wobec nich zasady 4D: demilitaryzacji, denazyfikacji, demokratyzacji i decentralizacji. Podzielono też Niemcy i Austrię na strefy okupacyjne."
+            },
+            {
+                q: "Opisz znaczenie i PRZEBIEG ataku Niemiec na Francję w maju 1940 przez Belgię i Holandię (Fall Gelb).",
+                a: [
+                    "Niemcy uderzyli przez neutralne państwa Beneluksu, co odciągnęło uwagę aliantów od głównego uderzenia pancernego w Ardenach.",
+                    "Atak załamał się na potężnych belgijskich fortyfikacjach, co dało Francuzom czas na kontratak.",
+                    "Kraje Beneluksu skutecznie odparły Wehrmacht bez pomocy wojsk francusko-brytyjskich.",
+                    "Uderzenie to doprowadziło do natychmiastowego buntu komunistów w Paryżu."
+                ],
+                correct: 0,
+                source: "Niemiecki plan polegał na uderzeniu przez neutralną Holandię i Belgię, co zmusiło wojska alianckie do wejścia na te terytoria i pozwoliło odciąć je manewrem przez Ardeny."
+            },
+            {
+                q: "Podaj PRZYCZYNY i SKUTKI tragicznej w skutkach blokady Leningradu rozpoczętej w 1941 roku.",
+                a: [
+                    "Hitler chciał całkowicie zagłodzić i zniszczyć miasto; trwała ona blisko 900 dni i pochłonęła życie około miliona cywilów.",
+                    "Mieszkańcy dobrowolnie poddali się po 2 tygodniach walk, aby ratować zabytki.",
+                    "Blokada została zorganizowana przez Wielką Brytanię w celu odcięcia dostaw ropy dla Stalina.",
+                    "Skończyła się pełnym sukcesem Wehrmachtu i wcieleniem miasta do III Rzeszy jako nowej stolicy."
+                ],
+                correct: 0,
+                source: "Blokada Leningradu trwała od września 1941 do stycznia 1944 roku (prawie 900 dni). Z głodu, zimna i bombardowań zginęło około miliona mieszkańców, ale miasto nie poddało się."
+            },
+            {
+                q: "Jak propaganda radziecka nazwała konflikt z Niemcami po czerwcu 1941 i jakie miało to PRZYCZYNY?",
+                a: [
+                    "Wielka Wojna Ojczyźniana – celem było odwołanie się do patriotyzmu i jedności narodowej, a nie tylko ideologii komunistycznej.",
+                    "Wojna Zimowa – ze względu na skrajne mrozy panujące podczas pierwszych miesięcy walk.",
+                    "Operacja Barbarossa – w celu podkreślenia dawnych niemieckich tradycji rycerskich.",
+                    "Wojna Błyskawiczna – dla uczczenia tempa radzieckiej kontrofensywy."
+                ],
+                correct: 0,
+                source: "Po ataku Niemiec Stalin zmienił narrację: konflikt nazwano Wielką Wojną Ojczyźnianą. Miało to na celu zmobilizowanie całego społeczeństwa poprzez odwołanie się do obrony ojczyzny."
+            },
+            {
+                q: "Opisz PRZEBIEG i znaczenie walk o Tobruk (1941) w Afryce Północnej. Kto odegrał tam ważną rolę?",
+                a: [
+                    "Twierdza była oblegana przez siły Osi, a w jej skutecznej obronie brała udział polska Samodzielna Brygada Strzelców Karpackich.",
+                    "Została zdobyta przez Włochów w pierwszych godzinach wojny bez żadnego oporu.",
+                    "Walki zakończyły się całkowitym zniszczeniem Kanału Sueskiego przez polskie lotnictwo.",
+                    "Była to baza amerykańskich okrętów podwodnych operujących na Morzu Bałtyckim."
+                ],
+                correct: 0,
+                source: "Tobruk był kluczowym portem w Libii. Długie, udane oblężenie przez wojska niemiecko-włoskie zostało powstrzymane m.in. dzięki polskiej Samodzielnej Brygadzie Strzelców Karpackich."
+            }
+        ];
+
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startQuiz(mode) {
+            let shuffledDb = shuffle([...database]);
+            if (mode === 'exam') {
+                quizQuestions = shuffledDb.slice(0, 10);
+            } else {
+                quizQuestions = shuffledDb;
+            }
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            document.getElementById('btn-next').classList.add('hidden');
+            document.getElementById('source-container').classList.add('hidden');
+
+            const qData = quizQuestions[currentQuestionIndex];
+            
+            const progressPercent = ((currentQuestionIndex) / quizQuestions.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').innerText = `${currentQuestionIndex + 1}/${quizQuestions.length}`;
+
+            document.getElementById('question-text').innerText = qData.q;
+
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+
+            let optionsWithIndex = qData.a.map((opt, idx) => ({ text: opt, originalIndex: idx }));
+            optionsWithIndex = shuffle(optionsWithIndex);
+
+            optionsWithIndex.forEach((optObj) => {
+                const button = document.createElement('button');
+                button.classList.add('option-btn');
+                button.innerText = optObj.text;
+                button.onclick = () => selectOption(optObj.originalIndex, qData.correct, button);
+                optionsList.appendChild(button);
+            });
+        }
+
+        function selectOption(originalIdx, correctIdx, clickedButton) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (originalIdx === correctIdx) {
+                clickedButton.classList.add('correct');
+                score++;
+            } else {
+                clickedButton.classList.add('wrong');
+                buttons.forEach(btn => {
+                    if(btn.innerText === quizQuestions[currentQuestionIndex].a[correctIdx]) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            document.getElementById('source-text').innerText = quizQuestions[currentQuestionIndex].source;
+            document.getElementById('source-container').classList.remove('hidden');
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizQuestions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            const scorePercent = Math.round((score / quizQuestions.length) * 100);
+            document.getElementById('score-circle').innerText = `${scorePercent}%`;
+            document.getElementById('summary-text').innerText = `Twój wynik to ${score} z ${quizQuestions.length} punktów.\nTeraz bez problemu poradzisz sobie ze wszystkimi podstawowymi podpunktami!`;
+            
+            if(scorePercent >= 85) {
+                document.getElementById('score-circle').style.borderColor = '#10b981';
+            } else if (scorePercent >= 50) {
+                document.getElementById('score-circle').style.borderColor = '#3b82f6';
+            } else {
+                document.getElementById('score-circle').style.borderColor = '#ef4444';
+            }
+        }
+
+        function resetQuiz() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-start').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
