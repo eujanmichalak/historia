@@ -202,28 +202,78 @@
     </div>
 
     <script>
-        // TUTAJ MOŻESZ ŁATWO DOPISYWAĆ NOWE SŁÓWKA
+        // BAZA SŁÓWEK ZE ZDJĘCIA
         const INITIAL_WORDS = [
-            { de: "der Hund", pl: "pies" },
-            { de: "die Katze", pl: "kot" },
-            { de: "das Haus", pl: "dom" },
-            { de: "sprechen", pl: "rozmawiać / mówić" },
-            { de: "schön", pl: "piękny" },
-            { de: "lernen", pl: "uczyć się" }
+            // Berufe / Zawody
+            { de: "der Anwalt, Anwälte", pl: "adwokat" },
+            { de: "der Bauingenieur, -e", pl: "inżynier budownictwa" },
+            { de: "der Busfahrer, -", pl: "kierowca autobusu" },
+            { de: "die Callcenteragentin, -nen", pl: "konsultantka call-center" },
+            { de: "der Datenseicherheits-experte, -n", pl: "ekspert zabezpieczenia danych" },
+            { de: "der Elektriker, -", pl: "elektryk" },
+            { de: "der Feuerwehrmann, Feuerwehrleute / Feuerwehrmänner", pl: "strażak" },
+            { de: "der Journalist, -en", pl: "dziennikarz" },
+            { de: "der Jurist, -en", pl: "prawnik" },
+            { de: "der Kassierer, -", pl: "kasjer" },
+            { de: "der Kinderanimateur, -e", pl: "animator zabaw dla dzieci" },
+            { de: "die Kindergärtnerin, -nen", pl: "nauczycielka przedszkola" },
+            { de: "die Krankenschwester, -n", pl: "pielęgniarka" },
+            { de: "der Lektor, -en", pl: "lektor" },
+            { de: "der Mikrotechniker, -", pl: "mikrotechnik" },
+            { de: "der Polizist, -en", pl: "policjant" },
+            { de: "der Präsident, -en", pl: "prezydent" },
+            { de: "die Reiseleiterin, -nen", pl: "przewodniczka wycieczek" },
+            { de: "der Rezeptionist, -en", pl: "recepcjonista" },
+            { de: "der Schauspieler, -", pl: "aktor" },
+            { de: "der Schwimmlehrer, -", pl: "nauczyciel pływania" },
+            { de: "der Supply-Chain-Manager, -", pl: "kierownik zarządzający dostawami" },
+            { de: "der Tourismusberater, -", pl: "doradca w branży turystycznej" },
+
+            // Verben / Czasowniki
+            { de: "ausüben (den Beruf)", pl: "wykonywać (zawód)" },
+            { de: "beraten* (+ Akk.)", pl: "doradzać" },
+            { de: "betreuen (+ Akk.)", pl: "opiekować się" },
+            { de: "sich bewerben* um (+ Akk.)", pl: "ubiegać się o" },
+            { de: "einlegen", pl: "wkładać do środka" },
+            { de: "empfehlen*", pl: "polecać" },
+            { de: "(sich) entscheiden*", pl: "decydować (się)" },
+            { de: "erfahren* über (+ Akk.)", pl: "dowiadywać się o" },
+            { de: "folgen", pl: "nadążać, śledzić, iść (za kimś)" },
+            { de: "heben*", pl: "podnosić" },
+            { de: "heften", pl: "spinać" },
+            { de: "kämpfen", pl: "walczyć" },
+            { de: "lösen", pl: "rozwiązywać" },
+            { de: "recherchieren", pl: "wyszukiwać (w Internecie)" },
+            { de: "schließen*", pl: "zamykać" },
+            { de: "schützen", pl: "chronić" },
+            { de: "stecken", pl: "wtykać, wkładać" },
+            { de: "tackern", pl: "zszywać zszywaczem" },
+            { de: "überlegen", pl: "zastanawiać się" },
+            { de: "verbessern", pl: "poprawiać, polepszać" },
+            { de: "verteidigen", pl: "bronić" },
+            { de: "verwenden", pl: "wykorzystywać, stosować" },
+
+            // Adjektive / Przymiotniki
+            { de: "anstrengend", pl: "wyczerpujący/-a" },
+            { de: "fern", pl: "daleki/-a" },
+            { de: "* ferne Länder", pl: "* dalekie kraje" },
+            { de: "gefährlich", pl: "niebezpieczny/-a" },
+            { de: "genervt", pl: "zdenerwowany/-a" },
+            { de: "gut / schlecht bezahlt", pl: "dobrze/źle płatny/-a" },
+            { de: "kontaktfreudig", pl: "chętnie nawiązujący/-a kontakty" },
+            { de: "kostenlos", pl: "bezpłatny/-a" },
+            { de: "mündlich", pl: "ustnie" },
+            { de: "schriftlich", pl: "pisemnie" },
+            { de: "teamfähig", pl: "umiejący/-a pracować w zespole" }
         ];
 
         let words = [];
         let currentIndex = 0;
 
-        // Inicjalizacja bazy w LocalStorage
+        // Inicjalizacja bazy - wymuszamy ładowanie prosto z kodu przy każdym starcie
         function initDatabase() {
-            const localData = localStorage.getItem('german_flashcards');
-            if (!localData) {
-                localStorage.setItem('german_flashcards', JSON.stringify(INITIAL_WORDS));
-                words = INITIAL_WORDS;
-            } else {
-                words = JSON.parse(localData);
-            }
+            localStorage.setItem('german_flashcards', JSON.stringify(INITIAL_WORDS));
+            words = INITIAL_WORDS;
         }
 
         // Elementy DOM
@@ -252,27 +302,23 @@
 
         // Aktualizacja widoku fiszki
         function updateCard() {
-            // Reset obrotu do strony niemieckiej przy zmianie słówka
             flashcard.classList.remove('flipped');
             
-            // Czekamy chwilę z podmianą tekstu, żeby nie było widać zmiany w trakcie obrotu powrotnego
+            // Poprawione na 300ms, żeby tekst zmieniał się idealnie w połowie obrotu karty
             setTimeout(() => {
                 const currentWord = words[currentIndex];
                 wordDe.textContent = currentWord.de;
                 wordPl.textContent = currentWord.pl;
-            }, 150);
+            }, 300);
 
-            // Aktualizacja licznika i paska postępu
             currentIdxElement.textContent = currentIndex + 1;
             totalCountElement.textContent = words.length;
             
             const progressPercent = ((currentIndex + 1) / words.length) * 100;
             progressBar.style.width = `${progressPercent}%`;
 
-            // Blokowanie przycisków na końcach listy
             prevBtn.disabled = currentIndex === 0;
             
-            // Jeśli to ostatnia fiszka, zmień napis na przycisku "Następne"
             if (currentIndex === words.length - 1) {
                 nextBtn.textContent = "Od nowa ↺";
             } else {
@@ -280,19 +326,16 @@
             }
         }
 
-        // Następna fiszka
         function nextCard() {
             if (currentIndex < words.length - 1) {
                 currentIndex++;
                 updateCard();
             } else {
-                // Powrót do początku po skończeniu
                 currentIndex = 0;
                 updateCard();
             }
         }
 
-        // Poprzednia fiszka
         function prevCard() {
             if (currentIndex > 0) {
                 currentIndex--;
@@ -300,7 +343,6 @@
             }
         }
 
-        // Odpalenie bazy na starcie
         initDatabase();
     </script>
 </body>
